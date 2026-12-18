@@ -1,0 +1,654 @@
+{
+  "components/command_service/checked_owner.hpp": {
+    "sha256": "4c777c23aa6649d7b753f1313d277d5d73beeeaf2b62709b8bb917655e6aff66",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          16,
+          16
+        ],
+        [
+          28,
+          28
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          16,
+          16
+        ],
+        [
+          28,
+          28
+        ]
+      ]
+    },
+    "rationale": "Checked construction and custom unique_ptr deleters pair C allocation with free. The ownership analysis does not model this RAII contract; ordinary delete would mismatch allocation."
+  },
+  "components/cmd_core/checked_text.cpp": {
+    "sha256": "ccb33477309853e17165c4b7d6ee76a479de591a38aacd2e751a8377a10daea9",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          14,
+          14
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          14,
+          14
+        ]
+      ]
+    },
+    "rationale": "Checked construction and custom unique_ptr deleters pair C allocation with free. The ownership analysis does not model this RAII contract; ordinary delete would mismatch allocation."
+  },
+  "components/cmd_core/filter.cpp": {
+    "sha256": "cb276d5c18c8ade4a62430a7cf1e64409f6b1e722db321de7ded38771ce24367",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          104,
+          104
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          104,
+          104
+        ]
+      ]
+    },
+    "rationale": "Checked construction and custom unique_ptr deleters pair C allocation with free. The ownership analysis does not model this RAII contract; ordinary delete would mismatch allocation."
+  },
+  "components/cmd_core/flow_pairs.cpp": {
+    "sha256": "4e0609c5e008daf354aa4fc7793827bc8adb158d76b7e8dee6b6199aff16bfef",
+    "rationale": "The custom unique_ptr deleter frees storage returned by the injectable C allocator. The checks do not recognize this RAII contract; delete would mismatch allocation.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          88,
+          88
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          88,
+          88
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/iso_text.cpp": {
+    "sha256": "e88b9e3caa4dab2366df4783e7daa0ed75ea7ec1c0482ab4d4ad49335193785b",
+    "rationale": "The custom unique_ptr deleter frees storage returned by the injectable C allocator. The checks do not recognize this RAII contract; delete would mismatch allocation.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          89,
+          89
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          89,
+          89
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/j1939_filter.cpp": {
+    "sha256": "9658610677168cfad4864dea47c37aa71b3c6791c0990c265ab1bcc9a320b0fe",
+    "rationale": "These unique_ptr deleters release storage supplied by the injectable C allocator. The ownership checks do not recognize custom RAII deleters; replacing free with delete would mismatch the allocation contract.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          97,
+          97
+        ],
+        [
+          103,
+          103
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          97,
+          97
+        ],
+        [
+          103,
+          103
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/j1939_receive.cpp": {
+    "sha256": "09e0cb2d3fa1e1bb26272933bd299907ca74ac1156f9dc7b7ce48154cc7226a1",
+    "rationale": "Custom unique_ptr deleters pair the injectable C allocator with free. The ownership checks do not recognize this RAII allocation contract; delete would mismatch allocation.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          33,
+          33
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          33,
+          33
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/periodic.cpp": {
+    "sha256": "4bd94498ed855ad6a79a21dbc208f8faaf99b8550da17b05e1324649cb39945d",
+    "rationale": "The unique_ptr deleter must free memory returned by the injectable C allocator. The checks do not recognize this custom RAII ownership contract; delete would mismatch allocation.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          90,
+          90
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          90,
+          90
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/segmented_iso.cpp": {
+    "sha256": "7fd529c45391faf91ba1c84185a991d37a98feaa3789b768195b83a9518f44a0",
+    "rationale": "The custom unique_ptr deleter frees storage returned by the injectable C allocator. The checks do not recognize this RAII contract; delete would mismatch allocation.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          71,
+          71
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          71,
+          71
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/segmented_j1939.cpp": {
+    "sha256": "6e83128e1d648542ed1a3e99d644bab2ed706173293502b5da10ee21e2efb23a",
+    "rationale": "The unique_ptr deleter must free memory returned by the injectable C allocator. The checks do not recognize this custom RAII ownership contract; delete would mismatch allocation.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          53,
+          53
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          53,
+          53
+        ]
+      ]
+    }
+  },
+  "components/isotp_core/receive_sessions.cpp": {
+    "sha256": "e2892ad21cacec56a11e360bfdabfb025a160163c356b83d383f4b96a16d078c",
+    "rationale": "SDK prerequisite FreeRTOS/log-color headers are required before their dependent headers and macros; include-cleaner does not model them. Logging uses the SDK C variadic API. Where present, the custom unique_ptr node deleter frees storage from the injectable C allocator; replacing free with delete would mismatch allocation.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          55,
+          55
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          55,
+          55
+        ]
+      ]
+    }
+  },
+  "components/can_runtime/endpoint.cpp": {
+    "sha256": "a784b672e150fb26306de879a43adbe06f781df5560279c9351970bf0a7e87e7",
+    "rationale": "SDK prerequisite FreeRTOS/log-color headers are required before their dependent headers and macros; include-cleaner does not model them. Logging uses the SDK C variadic API. Where present, the custom unique_ptr node deleter frees storage from the injectable C allocator; replacing free with delete would mismatch allocation.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "components/can_runtime/routing.cpp": {
+    "sha256": "2a8db70bbcc2cc0c41a91c6eb3581f6b057f7de8910ab292e6d1226d4bae3926",
+    "rationale": "SDK prerequisite FreeRTOS/log-color headers are required before their dependent headers and macros; include-cleaner does not model them. Logging uses the SDK C variadic API. Where present, the custom unique_ptr node deleter frees storage from the injectable C allocator; replacing free with delete would mismatch allocation.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          2,
+          2
+        ]
+      ]
+    }
+  },
+  "components/can_runtime/runtime.cpp": {
+    "sha256": "0b974bc7a8df5564d41e73907b6dd3aaca4167c3de0d48af5bbe85a3f24df65c",
+    "rationale": "FreeRTOS.h is required before ESP-IDF FreeRTOS headers; include-cleaner does not model that prerequisite.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          6,
+          6
+        ]
+      ]
+    }
+  },
+  "components/command_service/command_service.cpp": {
+    "sha256": "b160d38439b38c38e4bc53c9a263f402d37e4c406f57a43befcf49984db93f06",
+    "rationale": "SDK prerequisite FreeRTOS/log-color headers are required before their dependent headers and macros; include-cleaner does not model them. Logging uses the SDK C variadic API. Where present, the custom unique_ptr node deleter frees storage from the injectable C allocator; replacing free with delete would mismatch allocation.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          24,
+          24
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "cppcoreguidelines-pro-type-vararg": [
+        [
+          131,
+          131
+        ],
+        [
+          251,
+          251
+        ]
+      ]
+    }
+  },
+  "components/command_service/command_stream.cpp": {
+    "sha256": "0cb560c4ed1a9ed2073cf6ae3ded3339eabea5cfbf727aefe30a930401367ea7",
+    "rationale": "SDK prerequisite FreeRTOS/log-color headers are required before their dependent headers and macros; include-cleaner does not model them. Logging uses the SDK C variadic API. Where present, the custom unique_ptr node deleter frees storage from the injectable C allocator; replacing free with delete would mismatch allocation.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          6,
+          6
+        ]
+      ]
+    }
+  },
+  "components/command_service/device_clock.cpp": {
+    "sha256": "90e77230fffde29aa10ce8f66a7c65ea82f99607037146c40a1b9be2879b7d7f",
+    "rationale": "SDK prerequisite FreeRTOS/log-color headers are required before their dependent headers and macros; include-cleaner does not model them. Logging uses the SDK C variadic API. Where present, the custom unique_ptr node deleter frees storage from the injectable C allocator; replacing free with delete would mismatch allocation.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          6,
+          6
+        ]
+      ]
+    }
+  },
+  "components/host_link/wireless.cpp": {
+    "sha256": "d07b942d52310832e8c27fa339c4a8cede42568c4022290208d5cb6c24d8f86a",
+    "rationale": "FreeRTOS and log-color headers supply required SDK prerequisites/macros not modeled by include-cleaner.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          7,
+          7
+        ]
+      ]
+    }
+  },
+  "components/command_service/ota_commands.cpp": {
+    "sha256": "b52d24f89cc304043c7f7d6d4f1303ee663b9f0202ddc4e1496e0669e2e1de9e",
+    "rationale": "SDK prerequisite FreeRTOS/log-color headers are required before their dependent headers and macros; include-cleaner does not model them. Logging uses the SDK C variadic API. Where present, the custom unique_ptr node deleter frees storage from the injectable C allocator; replacing free with delete would mismatch allocation.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          14,
+          14
+        ]
+      ]
+    }
+  },
+  "main/app_main.cpp": {
+    "sha256": "583c94e6eeea1e94e62c7824f7db1a7d0ab30a2dd2169d6c7d21c2df0b20fd4c",
+    "rationale": "FreeRTOS and log-color headers supply required SDK prerequisites/macros not modeled by include-cleaner.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  "components/host_link/wifi_tcp.cpp": {
+    "sha256": "bef7bc3e3fad4c6bbb7f8dd45d72b716f94ea1c4172619c008695ca2e6ac87b1",
+    "rationale": "ESP-IDF prerequisite headers and lwIP macro providers are not resolved by include-cleaner. POSIX bind requires sockaddr pointer conversion. ESP-IDF log output requires its C variadic API.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          3,
+          3
+        ],
+        [
+          44,
+          44
+        ],
+        [
+          47,
+          47
+        ],
+        [
+          61,
+          61
+        ],
+        [
+          65,
+          65
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          92,
+          92
+        ],
+        [
+          93,
+          93
+        ],
+        [
+          95,
+          95
+        ],
+        [
+          96,
+          96
+        ],
+        [
+          99,
+          99
+        ],
+        [
+          111,
+          111
+        ]
+      ],
+      "cppcoreguidelines-pro-type-reinterpret-cast": [
+        [
+          99,
+          99
+        ]
+      ]
+    }
+  },
+  "components/host_link/wifi_lifecycle.cpp": {
+    "sha256": "7202858c89dc95971c27457fcfaf931090f06c930ffdfd1053a9d3189e975303",
+    "rationale": "SDK log-format and FreeRTOS prerequisite headers are not recognized by include-cleaner; ESP-IDF logging requires C varargs; SHUT_RDWR is supplied by the included lwIP socket header.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          5,
+          5
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          218,
+          218
+        ]
+      ],
+      "cppcoreguidelines-pro-type-vararg": [
+        [
+          54,
+          54
+        ],
+        [
+          60,
+          60
+        ]
+      ]
+    }
+  },
+  "components/can_runtime/bus_lifecycle.cpp": {
+    "sha256": "9f26b1128cc1e96adaf9b5eb58626d544b185da91f2770fc7ca07da766d33226",
+    "rationale": "FreeRTOS.h is required before ESP-IDF FreeRTOS headers; include-cleaner does not model that prerequisite.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "components/can_runtime/dispatch.cpp": {
+    "sha256": "264ccb4f5723d62ecc30d530866643bcc4ddaaac2624b747bf39e2d6b18bc054",
+    "rationale": "FreeRTOS.h is required before ESP-IDF FreeRTOS headers; include-cleaner does not model that prerequisite.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          2,
+          2
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/j1939_receive_control.cpp": {
+    "sha256": "cbce07b14a9779674ce86d03a5401c5e1543b7fc6910d5cbabd264ca3b88146a",
+    "rationale": "These unique_ptr deleters release storage supplied by the injectable C allocator. The ownership checks do not recognize custom RAII deleters; replacing free with delete would mismatch the allocation contract.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          18,
+          18
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          18,
+          18
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/j1939_receive_session.cpp": {
+    "sha256": "5eb1c517a4f2efc8d0656f09b2a1967a1f9667333b4a3336835b97097d6427e4",
+    "rationale": "These unique_ptr deleters release storage supplied by the injectable C allocator. The ownership checks do not recognize custom RAII deleters; replacing free with delete would mismatch the allocation contract.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          14,
+          14
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          14,
+          14
+        ]
+      ]
+    }
+  },
+  "components/cmd_core/can_response_queue.cpp": {
+    "sha256": "e16dbdc6bb8fd2354f29fae439a7b2a06c88666569fdf594c59f9af1bc625e7c",
+    "rationale": "Custom unique_ptr deleters pair the injectable C allocator with free. The ownership checks do not recognize this RAII allocation contract; delete would mismatch allocation.",
+    "checks": {
+      "cppcoreguidelines-no-malloc": [
+        [
+          21,
+          21
+        ]
+      ],
+      "cppcoreguidelines-owning-memory": [
+        [
+          21,
+          21
+        ]
+      ]
+    }
+  },
+  "components/command_service/tp_service.cpp": {
+    "sha256": "6bb57ac72d78f7bd7e0fed9708cb0e15834c6fc0c09ef3e60b0e7a2b17e0d30c",
+    "rationale": "FreeRTOS.h must precede the SDK FreeRTOS headers. Include-cleaner does not model this prerequisite.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          7,
+          7
+        ]
+      ]
+    }
+  },
+  "components/command_service/tp_service_startup.cpp": {
+    "sha256": "dc7f77e3bb3c989bbd62f4a597b5a45b5e892b0ec6f03700b40b27192cdd9241",
+    "rationale": "FreeRTOS.h must precede the SDK FreeRTOS headers. Include-cleaner does not model this prerequisite.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          7,
+          7
+        ]
+      ]
+    }
+  },
+  "components/command_service/tp_service_runtime.cpp": {
+    "sha256": "05f57cf7881f4835241d71bb3eb039074e519bb898db05a9ae7b95c094911d39",
+    "rationale": "FreeRTOS.h must precede the SDK FreeRTOS headers. Include-cleaner does not model this prerequisite.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "components/can_twai/twai_receive.cpp": {
+    "sha256": "436f98f061e31620a606522acd25b811fdadb1ce4c39e6fb9e6c117d7f496e11",
+    "rationale": "FreeRTOS.h must precede SDK FreeRTOS headers; include-cleaner does not model that prerequisite. TWAI mask-filter ID and RX timestamp use SDK union members selected by the Classic CAN mask filter and configured RX timestamp mode.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          6,
+          6
+        ]
+      ]
+    }
+  },
+  "components/can_twai/twai_callbacks.cpp": {
+    "sha256": "da3617132199e6675d2a33e331268faca46e6f45b7f47eb28d36e36782ed8f48",
+    "rationale": "FreeRTOS.h must precede SDK FreeRTOS headers; include-cleaner does not model that prerequisite. TWAI mask-filter ID and RX timestamp use SDK union members selected by the Classic CAN mask filter and configured RX timestamp mode.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          7,
+          7
+        ]
+      ],
+      "cppcoreguidelines-pro-type-union-access": [
+        [
+          90,
+          90
+        ]
+      ]
+    }
+  },
+  "components/can_twai/twai_bus.cpp": {
+    "sha256": "3974314ec9fa66c00c6c8fadebbce12dafd507b538d85cd2c2aae03ea28656a8",
+    "rationale": "FreeRTOS.h must precede SDK FreeRTOS headers; include-cleaner does not model that prerequisite. TWAI mask-filter ID and RX timestamp use SDK union members selected by the Classic CAN mask filter and configured RX timestamp mode.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          10,
+          10
+        ]
+      ],
+      "cppcoreguidelines-pro-type-union-access": [
+        [
+          107,
+          107
+        ]
+      ]
+    }
+  },
+  "components/can_twai/twai_send.cpp": {
+    "sha256": "be19b2c92138e62e37bdbaabe80a8532a7238a288ca3fdba59224fe4ace9e8ad",
+    "rationale": "FreeRTOS.h must precede SDK FreeRTOS headers; include-cleaner does not model that prerequisite. TWAI mask-filter ID and RX timestamp use SDK union members selected by the Classic CAN mask filter and configured RX timestamp mode.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          5,
+          5
+        ]
+      ]
+    }
+  },
+  "components/can_twai/twai_transmission.cpp": {
+    "sha256": "e8d27f15864cd1e10dbce4f25184ad68adb22e68aac133ac24ce8cc074cc37f4",
+    "rationale": "FreeRTOS.h must precede SDK FreeRTOS headers; include-cleaner does not model that prerequisite. TWAI mask-filter ID and RX timestamp use SDK union members selected by the Classic CAN mask filter and configured RX timestamp mode.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          7,
+          7
+        ]
+      ]
+    }
+  },
+  "components/host_link/discovery.cpp": {
+    "sha256": "725cb12c59d196bbb39319ef4871a9cb4184be02926cdb6bcaed60509f0dc2c4",
+    "rationale": "FreeRTOS and log-color headers supply required SDK prerequisites/macros not modeled by include-cleaner. ESP-IDF logging uses its C variadic API.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          4,
+          4
+        ]
+      ],
+      "cppcoreguidelines-pro-type-vararg": [
+        [
+          62,
+          62
+        ],
+        [
+          96,
+          96
+        ]
+      ]
+    }
+  },
+  "components/command_service/can2_session.cpp": {
+    "rationale": "ESP-IDF provides the socket flags and timeval through nested lwIP and libc headers that include-cleaner does not resolve.",
+    "checks": {
+      "misc-include-cleaner": [
+        [
+          42,
+          42
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    },
+    "sha256": "a4804ee59986422e4bae3b6fe064744bdba0daab271950c03353f12e84fd5519"
+  }
+}

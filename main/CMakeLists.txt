@@ -1,0 +1,1 @@
+idf_component_register(SRCS "app_main.cpp" "hardware.cpp" "profile.cpp" "leds.cpp" PRIV_REQUIRES ota_update host_link esp_system freertos command_service can_twai lin_rmt bus_manager config_nvs nvs_flash cmd_core esp_driver_gpio esp_driver_ledc esp_timer esp_rom)

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101214">
+<link rel="icon" href="data:,">
+<title>Apps</title>
+<style>
+:root,iframe{color-scheme:dark;background:#101214}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+</style>
+<body>
+<script>
+const frame = document.createElement('iframe');
+frame.name = location.origin;
+frame.title = document.title;
+frame.sandbox = 'allow-scripts allow-forms allow-top-navigation-by-user-activation';
+frame.referrerPolicy = 'no-referrer';
+const base = "__SETTINGS_URL__";
+const claim = document.cookie.match(/(?:^|; *)obd_claim=([0-9]{1,10})(?:;|$)/)?.[1] || '';
+if (claim) document.cookie = 'obd_claim=; Max-Age=0; Path=/';
+frame.srcdoc = `<!doctype html><html lang=en style="color-scheme:dark;background:#101214">
+<base href="${base}">
+<style>
+#boot{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:22px;text-align:center;font:500 16px system-ui;color:#c6d1d6}
+#boot svg{width:48px;padding:16px;background:#19312f;border:1px solid #305953;border-radius:24px;box-shadow:0 0 90px #38dab425;stroke:#74e5cb;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#boot span{max-width:24ch;line-height:1.45}
+#boot button[hidden]{display:block;visibility:hidden}
+#boot button{font:inherit;border:0;border-radius:14px;background:#74e5cb;color:#10211d;padding:13px 36px}
+@media(prefers-reduced-motion:no-preference){
+#boot{animation:appear .25s .12s backwards}
+@keyframes appear{from{opacity:0}}
+#boot:not(.error) path+path{stroke-dasharray:34 66;animation:trace 1.4s linear infinite}
+@keyframes trace{to{stroke-dashoffset:-100}}
+}
+</style>
+<div id=root data-claim="${claim}"><div id=boot>
+<svg viewBox="0 0 24 24" aria-hidden=true>
+<path opacity=".3" d="M2 12h5l3-9 4 18 3-9h5"/>
+<path pathLength="100" d="M2 12h5l3-9 4 18 3-9h5"/>
+</svg>
+<span id=msg role=status>Loading apps…</span>
+<button hidden onclick="location.reload()">Retry</button>
+</div></div>
+<script>
+function hint(text){
+  const label=document.getElementById('msg');
+  if(label){label.textContent=text;label.nextElementSibling.hidden=false}
+}
+const slow=setTimeout(()=>hint('Still loading…'),10000);
+function failed(){
+  clearTimeout(slow);
+  document.getElementById('boot')?.classList.add('error');
+  hint('Could not load apps. Check your connection.');
+}
+<\/script>
+<script defer fetchpriority=high src=settings.js?v=4 onerror="failed()"><\/script>`;
+document.body.append(frame);
+</script>
+</html>
