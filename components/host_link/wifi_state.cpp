@@ -5,6 +5,7 @@
 #include "freertos/projdefs.h"
 #include "freertos/semphr.h"
 #include "host_link/wireless.hpp"
+#include "remote.hpp"
 
 #include <chrono>
 #include <cstdint>
@@ -48,6 +49,7 @@ void disconnect_stale_client() {
 namespace obd2::link {
 bool client_connected() {
     const auto& state = detail::wifi_state();
-    return state.client.load() >= 0 && state.client_generation.load() == state.generation.load();
+    return detail::remote_active() ||
+           (state.client.load() >= 0 && state.client_generation.load() == state.generation.load());
 }
 }

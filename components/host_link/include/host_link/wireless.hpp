@@ -12,9 +12,11 @@ namespace obd2::link {
 using ReceiveBytes = bool (*)(std::span<const char>);
 inline constexpr std::uint16_t kWebPort = 80;
 inline constexpr std::uint16_t kCommandPort = 35000;
+class RemoteChannel;
 struct TcpConnection {
-    int socket;
-    std::uint32_t generation;
+    int socket{-1};
+    std::uint32_t generation{};
+    RemoteChannel* remote{};
 };
 using ParallelClient = void (*)(TcpConnection connection);
 void register_parallel_client(ParallelClient handler);

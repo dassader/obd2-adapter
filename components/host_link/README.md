@@ -2,8 +2,9 @@
 
 The board serves a static home page. Opening `/` loads the public
 React bundle once in a sandboxed `srcdoc` iframe
-with an opaque origin. The phone needs both
+with an opaque origin. By default the phone needs both
 internet access to load the interface and a local connection to the adapter.
+An [offline build](../../README.md#optional-offline-setup) includes the interface in the board’s response.
 The gear at the top right of **Apps** opens **Settings** inside React.
 Back and the browser's Back gesture return through the same screens. Both
 URLs stay unchanged and the iframe stays mounted. Apps and Settings share one WebSocket
@@ -213,6 +214,87 @@ Anyone with network access can issue commands, change settings or install an
 image. Station credentials are sent in cleartext during setup. Use a trusted
 environment. The SHA-256 check detects corruption and does not authenticate the
 publisher.
+
+## Remote
+
+Remote is off by default. After joining Wi-Fi as a station, the adapter can
+open an outbound WebSocket to a server and run CAN diagnostics over it. The
+normal local WebSocket and TCP listener stay available. Keep the computer
+and adapter on trusted networks. The bridge grants command access to anyone
+who can reach its LAN port. It does not ask for credentials.
+
+### Connect through this computer
+
+1. Run `make remote` in the firmware project for a LAN connection, or
+   `make remote-tunnel` for a temporary Cloudflare Quick Tunnel. Both use
+   Node.js and npm. The tunnel also requires `cloudflared` on the computer.
+2. In **Settings → Remote**, paste the printed adapter URL and press
+   **Enable Remote**. Use the complete `wss://…trycloudflare.com/adapter/…`
+   address for the tunnel or `ws://192.168.1.10:35001/adapter` with the
+   computer's LAN address. Connection status and counters update once per second while the screen is visible.
+   A new tunnel name can take a little time to resolve.
+3. Connect a diagnostic client to `ws://127.0.0.1:35001/ws` on the computer
+   or substitute its LAN address on another device. Send the existing
+   CR-terminated command stream. Collect text or binary replies through the
+   prompt. For example, this Node.js 24 snippet reads the adapter identity.
+
+   ```js
+   const ws = new WebSocket('ws://127.0.0.1:35001/ws')
+   ws.binaryType = 'arraybuffer'
+   let reply = ''
+   ws.onopen = () => ws.send('ATI\r')
+   ws.onmessage = ({ data }) => {
+     reply += typeof data === 'string' ? data : new TextDecoder().decode(data)
+     if (reply.endsWith('>')) {
+       console.log(reply)
+       ws.close()
+     }
+   }
+   ```
+
+4. **Disable Remote** clears the saved URL and stops retries. Stop the
+   computer's server with Ctrl+C. A Quick Tunnel gets a new URL each run.
+
+Only the adapter connects through the tunnel. By default the bridge binds the tunnel
+listener to `127.0.0.1:35002` and accepts only the printed adapter path there.
+For a named Cloudflare Tunnel, route it to `http://127.0.0.1:35002` and run
+`REMOTE_PATH=/adapter/garage make remote` to keep a stable path.
+For a connector on another host, set `REMOTE_INGRESS_HOST` to the computer's
+LAN IP and `REMOTE_INGRESS_PORT` to the connector’s configured origin port. Keep port
+35001 private. A client at `/ws` can issue arbitrary CAN commands, including
+writes. The adapter URL is stored in NVS and visible to local settings clients.
+
+One client at a time can control the bridge. A missing adapter or busy session
+returns HTTP 503. Closing either socket ends both sessions to discard partial
+commands and stop remote periodic traffic. Wait for the adapter to reconnect
+before starting another client. No commands are replayed by the bridge.
+
+### Firmware behavior
+
+Remote shares the secondary TCP session slot and starts on CAN1. A physical
+bus already in use can return `BUS BUSY`. Remote supports the secondary
+session's AT/ST diagnostics, including `AT+CANBUS`. LIN, TP2.0, firmware updates
+and adapter management remain on the primary session. **Disconnect all clients**
+pauses Remote until **Resume Remote** or a reboot.
+
+| Local command | Effect |
+| --- | --- |
+| `AT+REMOTE=ws://192.168.1.10:35001/adapter` | Save the URL and start connecting |
+| `AT+REMOTE?` | Return `+REMOTE:OFF` or `+REMOTE:status,url` followed by `+REMOTESTATS:seconds,received,sent,reconnects` |
+| `AT+REMOTE=0` | Disable and forget the URL |
+
+Seconds count the current connection. Received and sent bytes count WebSocket
+payload from the adapter's perspective. Totals and successful reconnects
+survive a dropped connection and reset on configuration changes or reboot.
+
+Status is `WIFI` while waiting for station mode, `WAITING` while waiting for the
+server or secondary slot, `CONNECTED` while the WebSocket is open or `PAUSED`
+after recovery. The adapter retries at most once every five seconds for the
+same configuration. URLs accept up to 255 printable ASCII characters, a DNS
+name or IPv4 address, an optional port and an optional path. Use `ws://` for
+plain WebSocket or `wss://` for TLS using the ESP-IDF certificate bundle.
+The build checks the certificate chain and host name. Certificate date
+checks are disabled in the current SDK configuration.
 
 ## Adapter identity
 

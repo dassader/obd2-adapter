@@ -46,6 +46,8 @@
 !/tools/test_*.cpp
 !/tools/test_*.c
 !/tools/test_web.cjs
+!/tools/remote.cjs
+!/tools/test_remote.cjs
 !/tools/stubs/**/*.h
 !/components/host_link/index.html
 !/components/host_link/README.md

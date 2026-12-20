@@ -11,6 +11,7 @@
 #include "config_nvs/nvs_store.hpp"
 #include "device_clock.hpp"
 #include "esp_err.h"
+#include "host_link/remote.hpp"
 #include "host_link/wireless.hpp"
 #include "lwip/sockets.h"
 #include "session_settings.hpp"
@@ -38,20 +39,22 @@ class SocketStream final : public cmd::Input, public cmd::Output {
         if (!link::tcp_network_active(connection_.generation)) {
             return false;
         }
+        if (connection_.remote != nullptr) {
+            return connection_.remote->active();
+        }
         char byte{};
         const int kCount = recv(connection_.socket, &byte, 1, MSG_PEEK | MSG_DONTWAIT);
         return kCount > 0 || (kCount < 0 && would_block());
     }
     cmd::InputResult read(char& byte) override {
-        if (!link::tcp_network_active(connection_.generation)) {
+        if (!link::tcp_network_active(connection_.generation) ||
+            (connection_.remote != nullptr && !connection_.remote->active())) {
             return cmd::InputResult::kDisconnected;
         }
         if (offset_ == length_) {
-            const int kCount =
-                recv(connection_.socket, buffer_.data(), buffer_.size(), MSG_DONTWAIT);
+            const int kCount = receive();
             if (kCount <= 0) {
-                return kCount < 0 && would_block() ? cmd::InputResult::kEmpty
-                                                   : cmd::InputResult::kDisconnected;
+                return kCount == 0 ? cmd::InputResult::kEmpty : cmd::InputResult::kDisconnected;
             }
             length_ = static_cast<std::size_t>(kCount);
             offset_ = 0;
@@ -69,8 +72,11 @@ class SocketStream final : public cmd::Input, public cmd::Output {
         });
     }
     bool flush() override {
-        std::span<const char> bytes = std::span{output_}.first(pending_);
+        auto bytes = std::span{output_}.first(pending_);
         pending_ = 0;
+        if (connection_.remote != nullptr) {
+            return connection_.remote->send(bytes);
+        }
         while (!bytes.empty() && link::tcp_network_active(connection_.generation)) {
             const int kCount = send(connection_.socket, bytes.data(), bytes.size(), 0);
             if (kCount <= 0) {
@@ -81,6 +87,9 @@ class SocketStream final : public cmd::Input, public cmd::Output {
         return bytes.empty();
     }
     [[nodiscard]] bool wait_for_input(unsigned timeout_us) const {
+        if (connection_.remote != nullptr) {
+            return connection_.remote->wait(timeout_us);
+        }
         fd_set reads{};
         FD_ZERO(&reads);
         FD_SET(connection_.socket, &reads);
@@ -90,6 +99,16 @@ class SocketStream final : public cmd::Input, public cmd::Output {
     }
 
   private:
+    int receive() {
+        if (connection_.remote != nullptr) {
+            return connection_.remote->receive(buffer_);
+        }
+        const int kCount = recv(connection_.socket, buffer_.data(), buffer_.size(), MSG_DONTWAIT);
+        if (kCount == 0) {
+            return -1;
+        }
+        return kCount < 0 && would_block() ? 0 : kCount;
+    }
     static bool would_block() {
         return errno == EAGAIN || errno == EWOULDBLOCK;
     }

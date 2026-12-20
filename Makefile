@@ -36,8 +36,10 @@ test-mdns:
 	$(CXX) -std=c++20 -Wall -Wextra -Werror -Itools/stubs -Icomponents/command_service -Icomponents/host_link \
 	    $(foreach component,host_link can_core cmd_core isotp_core config_core,-Icomponents/$(component)/include) \
 	    tools/test_mdns.cpp components/host_link/hostname.cpp components/host_link/access_point.cpp \
-	    components/command_service/wireless_commands.cpp $(HOST_CMD_SOURCES) -o build/mdns-qa/test_mdns
+	    components/command_service/wireless_commands.cpp components/host_link/remote_settings.cpp $(HOST_CMD_SOURCES) -o build/mdns-qa/test_mdns
 	build/mdns-qa/test_mdns
+	build/mdns-qa/test_mdns restored
+	build/mdns-qa/test_mdns corrupt
 
 .PHONY: test-dhcp
 test-dhcp:
@@ -149,3 +151,13 @@ test-identity:
 	build/identity-qa/test_identity previous
 	build/identity-qa/test_identity current
 	build/identity-qa/test_identity ambiguous
+
+.PHONY: remote remote-tunnel test-remote
+build/remote/node_modules/ws/package.json:
+	npm install --prefix build/remote --no-save --no-package-lock --no-audit --no-fund ws@8.23.3
+
+remote remote-tunnel: build/remote/node_modules/ws/package.json
+	NODE_PATH="$(CURDIR)/build/remote/node_modules" node tools/remote.cjs $(if $(filter remote-tunnel,$@),--tunnel)
+
+test-remote: build/remote/node_modules/ws/package.json
+	NODE_PATH="$(CURDIR)/build/remote/node_modules" node --test tools/test_remote.cjs

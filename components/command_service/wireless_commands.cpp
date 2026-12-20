@@ -4,6 +4,7 @@
 #include "cmd_core/execution.hpp"
 #include "cmd_core/numbers.hpp"
 #include "cmd_core/replies.hpp"
+#include "host_link/remote.hpp"
 #include "host_link/wireless.hpp"
 #include "wifi_scan_command.hpp"
 
@@ -169,7 +170,21 @@ cmd::Execution query_mdns(cmd::Replies& replies, bool factory) {
     return data(replies, std::string{"+MDNS:"} + kHostname.data() + ".local");
 }
 
+cmd::Execution query_remote(cmd::Replies& replies) {
+    const auto kStatus = link::remote_status();
+    if (kStatus == "OFF") {
+        return data(replies, "+REMOTE:OFF");
+    }
+    if (!replies.write(cmd::ReplyKind::kData, "+REMOTE:" + kStatus)) {
+        return cmd::Execution{.kind = cmd::ReplyKind::kData, .delivered = false};
+    }
+    return data(replies, "+REMOTESTATS:" + link::remote_stats());
+}
+
 std::optional<cmd::Execution> query_command(std::string_view token, cmd::Replies& replies) {
+    if (token == "AT+REMOTE?") {
+        return query_remote(replies);
+    }
     if (token == "AT+MDNS?" || token == "AT+MDNSDEFAULT?") {
         return query_mdns(replies, token == "AT+MDNSDEFAULT?");
     }
@@ -196,6 +211,10 @@ std::optional<cmd::Execution> wireless_command(const cmd::Command& command, cmd:
     }
     if (const auto kMode = requested_mode(kToken)) {
         return answer(replies, link::prepare(*kMode));
+    }
+    if (kToken.starts_with("AT+REMOTE=")) {
+        const auto kInput = command.original();
+        return answer(replies, link::configure_remote(kInput.substr(kInput.find('=') + 1)));
     }
     if (kToken.starts_with("AT+MDNS=")) {
         auto input = command.original().substr(command.original().find('=') + 1);

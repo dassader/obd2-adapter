@@ -8,6 +8,7 @@
 #include "freertos/semphr.h"
 #include "http_parser.h"
 #include "recovery.hpp"
+#include "remote.hpp"
 #include "wifi_state.hpp"
 
 #include <array>
@@ -56,6 +57,7 @@ bool disconnect_commands(httpd_handle_t server, std::uint32_t ticket) {
     }
     // Both raw TCP workers check the generation. The socket owner still
     // performs close(), so a recycled descriptor cannot close a new client.
+    pause_remote();
     ++state.generation;
     const int kClient = state.client.load();
     if (kClient >= 0) {

@@ -300,7 +300,7 @@
     }
   },
   "components/host_link/wireless.cpp": {
-    "sha256": "d07b942d52310832e8c27fa339c4a8cede42568c4022290208d5cb6c24d8f86a",
+    "sha256": "07791bc7e10820acd2932830d53b57581dda1ca39b753d7f3084f5e4570e0da3",
     "rationale": "FreeRTOS and log-color headers supply required SDK prerequisites/macros not modeled by include-cleaner.",
     "checks": {
       "misc-include-cleaner": [
@@ -640,15 +640,15 @@
     "checks": {
       "misc-include-cleaner": [
         [
-          42,
-          42
+          46,
+          46
         ],
         [
-          87,
-          87
+          96,
+          96
         ]
       ]
     },
-    "sha256": "a4804ee59986422e4bae3b6fe064744bdba0daab271950c03353f12e84fd5519"
+    "sha256": "5546a764fc1f932db3e11de68e9674866b0ab22f70a24e0df2424581128b4511"
   }
 }

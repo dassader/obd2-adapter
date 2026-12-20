@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
     const appPack = 'build/ws-qa/app.html.pack';
     execFileSync('bash', ['tools/pack_web.sh', 'components/host_link/index.html', appPack,
         'http://127.0.0.1:' + host.address().port + '/adapter-ui/']);
-    const home = readFileSync(appPack);
+    let home = readFileSync(appPack);
     const html = gunzipSync(home).toString();
     assert.ok(!/appData|appList|WebSocket/.test(html));
     const render = (input, path) =>
@@ -95,6 +95,7 @@ const assert = require('node:assert/strict');
                 if (failRead) return ws.send('ERROR\r\r>');
                 return ws.send('+APPS:' + Buffer.from(apps).toString('hex').toUpperCase() + '\r\r>');
             }
+            if (cmd === 'AT+REMOTE?') return ws.send('+REMOTE:OFF\rOK\r\r>');
             if (cmd.startsWith('AT+APPS=')) {
                 if (rejectApps) return ws.send('ERROR\r\r>');
                 assert.match(cmd, /^AT\+APPS=(?:[a-f0-9]{2}){0,2000}$/i);
@@ -329,6 +330,22 @@ const assert = require('node:assert/strict');
             await other.close();
             await shell.waitForTimeout(2800);
             assert.equal(wss.clients.size, 0);
+
+            execFileSync('bash', ['tools/pack_web.sh', 'components/host_link/index.html', appPack,
+                'https://offline.invalid/', bundle]);
+            home = readFileSync(appPack);
+            await shell.route('https://**/*', route => route.abort());
+            await shell.goto(root);
+            await frame.locator('.add-app').waitFor();
+            await frame.getByRole('button', {name: 'Settings', exact: true}).tap();
+            await frame.getByRole('button', {name: 'Remote', exact: true}).tap();
+            const field = frame.getByLabel('WebSocket URL');
+            assert.equal(await field.inputValue(), '');
+            assert.ok(await frame.getByRole('button', {name: 'Enable Remote'}).isDisabled());
+            await field.fill('ws://other.example/adapter');
+            assert.equal(await field.inputValue(), 'ws://other.example/adapter');
+            assert.equal(commands.at(-1), 'AT+REMOTE?');
+            console.log('OK: offline bundle starts with Remote disabled and no preset URL');
         }
         assert.deepEqual(errors, []);
         console.log('OK: launcher, loading, retries, app routes and socket handoff');

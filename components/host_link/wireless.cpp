@@ -10,6 +10,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "host_link/wifi_scan.hpp"
+#include "remote.hpp"
 #include "wifi_state.hpp"
 
 #include <atomic>
@@ -150,6 +151,7 @@ void worker([[maybe_unused]] void* argument) {
         check_station();
         detail::disconnect_stale_client();
         refresh_discovery();
+        detail::refresh_remote();
     }
 }
 }
